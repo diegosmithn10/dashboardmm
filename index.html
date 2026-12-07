@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Distribución | Motomundo · Ultramotor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Roboto+Condensed:ital,wght@0,400;0,600;0,700;0,800;1,700;1,800&display=swap">
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+<div id="dash-root">
+<div class="mm">
+  <header class="mm-hero" id="encabezado">
+    <div class="mm-strip">
+      <span class="mm-strip-l">Área de Distribución</span>
+      <button class="mm-btn mm-primary" id="btn-registrar" type="button">+ Registrar datos</button>
+      <span class="mm-ro" id="modo-consulta" hidden>Modo consulta</span>
+    </div>
+    <div class="mm-hero-in">
+      <div class="mm-logos">
+        <img src="img/motomundo.png" alt="Motomundo — Los expertos en motos">
+        <span class="mm-sep" aria-hidden="true"></span>
+        <img class="mm-ultra" src="img/ultramotor.png" alt="Ultramotor">
+      </div>
+      <nav class="mm-tabs" role="tablist" aria-label="Secciones">
+        <button type="button" role="tab" data-tab="dashboard" aria-selected="true">Dashboard</button>
+        <button type="button" role="tab" data-tab="graficos" aria-selected="false">Gráficos</button>
+        <button type="button" role="tab" data-tab="historial" aria-selected="false">Historial</button>
+      </nav>
+      <div class="mm-hero-title">
+        <h1 id="titulo">Control de <em>distribución</em></h1>
+        <p class="mm-sub">Transporte, despacho y fill rate</p>
+      </div>
+      <div class="mm-bar mm-only-dash mm-noprint" id="filtros">
+        <div><span class="mm-bar-lab">Vista</span>
+          <span class="mm-seg" role="group" aria-label="Vista">
+            <button type="button" data-vista="semanal" aria-pressed="true">Semanal</button>
+            <button type="button" data-vista="diaria" aria-pressed="false">Diaria</button>
+          </span>
+        </div>
+        <div><label class="mm-bar-date" for="f-ref"><span class="mm-bar-lab">Fecha de referencia</span><input type="date" id="f-ref" min="2020-01-01" max="2099-12-31"></label>
+          <button type="button" class="mm-bar-btn" id="btn-ultimo">Último día</button></div>
+      </div>
+    </div>
+  </header>
+  <section class="mm-marcas" aria-label="Nuestras marcas">
+    <ul>
+      <li><img src="img/yamaha.png" alt="Yamaha"></li>
+      <li><img src="img/tvs.png" alt="TVS"></li>
+      <li><img src="img/haojue.png" alt="Haojue"></li>
+      <li><img src="img/genesis.png" alt="Genesis"></li>
+      <li><img src="img/kmf.png" alt="KMF"></li>
+    </ul>
+  </section>
+
+  <div class="mm-body">
+  <p class="mm-banner" id="aviso-sesion" hidden><b>Inicia sesión en Claude para ver los datos.</b> Los días registrados solo se muestran a quienes entran con su cuenta de Claude (puede ser gratuita).</p>
+  <p class="mm-banner" id="aviso-conexion" hidden>Los días registrados todavía no cargan. Revisa tu conexión: el dashboard se actualiza solo cuando lleguen.</p>
+
+  <!-- ============ DASHBOARD ============ -->
+  <section id="dashboard" class="mm-sec">
+    <p class="mm-periodo" id="periodo">Periodo: <b data-draw="per-act">—</b> · <span data-draw="dias" data-source="resumen" data-field="dias" data-where="id=equipos">—</span> días con registro · comparado con <span data-draw="per-ant">—</span></p>
+
+    <p class="mm-lede" id="resumen-texto">
+      <span data-draw="lede-estado"></span>
+      <span data-when="datos"><span data-draw="lede-periodo">—</span>: se despacharon <b data-draw="kv" data-ind="equipos" data-source="resumen" data-field="actual" data-where="id=equipos">—</b> equipos (demanda: <b data-draw="kv" data-ind="demanda" data-source="resumen" data-field="actual" data-where="id=demanda">—</b>) en <b data-draw="kv" data-ind="camiones" data-source="resumen" data-field="actual" data-where="id=camiones">—</b> camiones.</span>
+      <span data-when="sin-datos">No hay días registrados en el periodo elegido. Cambia la fecha de referencia o registra datos con “+ Registrar datos”.</span>
+    </p>
+
+    <p class="mm-grp-lab">Despacho</p>
+    <div class="mm-kpis" id="kpis">
+      <article class="mm-card mm-kpi" id="kpi-equipos">
+        <h3>Equipos despachados</h3>
+        <p class="mm-kpi-val"><span class="dash-skeleton" data-draw="kv" data-ind="equipos" data-source="resumen" data-field="actual" data-where="id=equipos">—</span><span class="u">equipos</span></p>
+        <div class="mm-kpi-foot"><span class="mm-chg"><span data-draw="kc" data-ind="equipos" data-source="resumen" data-field="variacion" data-where="id=equipos">—</span><span class="u">%</span></span><span class="t-sem">vs semana anterior</span><span class="t-dia" hidden>vs día anterior</span></div>
+        <p class="mm-meta">Volumen total del periodo (suma)</p>
+        <div class="mm-spark" data-draw="spark" data-ind="equipos" data-source="serie"></div>
+      </article>
+      <article class="mm-card mm-kpi" id="kpi-demanda">
+        <h3>Demanda total</h3>
+        <p class="mm-kpi-val"><span class="dash-skeleton" data-draw="kv" data-ind="demanda" data-source="resumen" data-field="actual" data-where="id=demanda">—</span><span class="u">equipos</span></p>
+        <div class="mm-kpi-foot"><span class="mm-chg"><span data-draw="kc" data-ind="demanda" data-source="resumen" data-field="variacion" data-where="id=demanda">—</span><span class="u">%</span></span><span class="t-sem">vs semana anterior</span><span class="t-dia" hidden>vs día anterior</span></div>
+        <p class="mm-meta">Equipos pedidos en el periodo (suma)</p>
+        <div class="mm-spark" data-draw="spark" data-ind="demanda" data-source="serie"></div>
+      </article>
+      <article class="mm-card mm-kpi" id="kpi-tiempo">
+        <h3>Tiempo promedio de carga</h3>
+        <p class="mm-kpi-val"><span class="dash-skeleton" data-draw="kv" data-ind="tiempo_carga" data-source="resumen" data-field="actual" data-where="id=tiempo_carga">—</span><span class="u">min</span></p>
+        <div class="mm-kpi-foot"><span class="mm-chg"><span data-draw="kc" data-ind="tiempo_carga" data-source="resumen" data-field="variacion" data-where="id=tiempo_carga">—</span><span class="u">%</span></span><span class="t-sem">vs semana anterior</span><span class="t-dia" hidden>vs día anterior</span></div>
+        <p class="mm-meta">Minutos promedio por camión</p>
+        <div class="mm-spark" data-draw="spark" data-ind="tiempo_carga" data-source="serie"></div>
+      </article>
+    </div>
+    <p class="mm-grp-lab">Transporte</p>
+    <div class="mm-kpis" id="kpis-transporte">
+      <article class="mm-card mm-kpi" id="kpi-stu">
+        <h3>STU por camión</h3>
+        <p class="mm-kpi-val"><span class="dash-skeleton" data-draw="kv" data-ind="stu_camion" data-source="resumen" data-field="actual" data-where="id=stu_camion">—</span><span class="u">STU</span></p>
+        <div class="mm-kpi-foot"><span class="mm-chg"><span data-draw="kc" data-ind="stu_camion" data-source="resumen" data-field="variacion" data-where="id=stu_camion">—</span><span class="u">%</span></span><span class="t-sem">vs semana anterior</span><span class="t-dia" hidden>vs día anterior</span></div>
+        <p class="mm-meta">Qué tan llenos salen los camiones</p>
+        <div class="mm-spark" data-draw="spark" data-ind="stu_camion" data-source="serie"></div>
+      </article>
+      <article class="mm-card mm-kpi" id="kpi-camiones">
+        <h3>Camiones utilizados</h3>
+        <p class="mm-kpi-val"><span class="dash-skeleton" data-draw="kv" data-ind="camiones" data-source="resumen" data-field="actual" data-where="id=camiones">—</span><span class="u">camiones</span></p>
+        <div class="mm-kpi-foot"><span class="mm-chg"><span data-draw="kc" data-ind="camiones" data-source="resumen" data-field="variacion" data-where="id=camiones">—</span><span class="u">%</span></span><span class="t-sem">vs semana anterior</span><span class="t-dia" hidden>vs día anterior</span></div>
+        <p class="mm-meta">Viajes de camión en el periodo (suma)</p>
+        <div class="mm-spark" data-draw="spark" data-ind="camiones" data-source="serie"></div>
+      </article>
+      <article class="mm-card mm-kpi" id="kpi-costo">
+        <h3>Costo / STU</h3>
+        <p class="mm-kpi-val"><span class="mm-pre">L</span><span class="dash-skeleton" data-draw="kv" data-ind="costo_stu" data-source="resumen" data-field="actual" data-where="id=costo_stu">—</span></p>
+        <div class="mm-kpi-foot"><span class="mm-chg"><span data-draw="kc" data-ind="costo_stu" data-source="resumen" data-field="variacion" data-where="id=costo_stu">—</span><span class="u">%</span></span><span class="t-sem">vs semana anterior</span><span class="t-dia" hidden>vs día anterior</span></div>
+        <p class="mm-meta">Por unidad de espacio despachada</p>
+        <div class="mm-spark" data-draw="spark" data-ind="costo_stu" data-source="serie"></div>
+      </article>
+    </div>
+    <p class="mm-grp-lab">Fill rate</p>
+    <div class="mm-kpis" id="kpis-fill">
+      <article class="mm-card mm-kpi" id="kpi-otif">
+        <h3>% OTIF</h3>
+        <p class="mm-kpi-val"><span class="dash-skeleton" data-draw="kv" data-ind="otif" data-source="resumen" data-field="actual" data-where="id=otif">—</span><span class="u">%</span></p>
+        <div class="mm-kpi-foot"><span class="mm-chg"><span data-draw="kc" data-ind="otif" data-source="resumen" data-field="variacion" data-where="id=otif">—</span><span class="u"> pp</span></span><span class="t-sem">vs semana anterior</span><span class="t-dia" hidden>vs día anterior</span></div>
+        <p class="mm-meta">Entregado a tiempo y completo</p>
+        <div class="mm-spark" data-draw="spark" data-ind="otif" data-source="serie"></div>
+      </article>
+      <article class="mm-card mm-kpi" id="kpi-fill">
+        <h3>% Fill Rate</h3>
+        <p class="mm-kpi-val"><span class="dash-skeleton" data-draw="kv" data-ind="fill_rate" data-source="resumen" data-field="actual" data-where="id=fill_rate">—</span><span class="u">%</span></p>
+        <div class="mm-kpi-foot"><span class="mm-chg"><span data-draw="kc" data-ind="fill_rate" data-source="resumen" data-field="variacion" data-where="id=fill_rate">—</span><span class="u"> pp</span></span><span class="t-sem">vs semana anterior</span><span class="t-dia" hidden>vs día anterior</span></div>
+        <p class="mm-meta">De lo pedido que se despachó</p>
+        <div class="mm-spark" data-draw="spark" data-ind="fill_rate" data-source="serie"></div>
+      </article>
+    </div>
+
+    <div class="mm-charts">
+      <div class="mm-card" id="graf-volumen" data-source="serie">
+        <h2>Volumen despachado vs demanda</h2>
+        <p class="mm-cap"><span class="t-sem">Equipos por semana, últimas 8 semanas</span><span class="t-dia" hidden>Equipos por día, últimos 14 días con registro</span>. En rojo, el periodo elegido.</p>
+        <ul class="mm-legend">
+          <li><span class="mm-sw" style="background:var(--mm-bar);height:10px;width:12px"></span>Equipos despachados</li>
+          <li><span class="mm-sw" style="background:var(--color-fg)"></span>Demanda total</li>
+        </ul>
+        <div class="mm-chart dash-skeleton" data-draw="ch-volumen"></div>
+      </div>
+      <div class="mm-card" id="graf-costo" data-source="serie catalogo">
+        <h2>Costo / STU</h2>
+        <p class="mm-cap">Lempiras de transporte por cada unidad de espacio (STU) despachada. En rojo, el periodo elegido.</p>
+        <div class="mm-chart dash-skeleton" data-draw="ch-costo"></div>
+      </div>
+      <div class="mm-card" id="graf-fill" data-source="serie catalogo">
+        <h2>Fill rate</h2>
+        <p class="mm-cap">% OTIF y % Fill Rate por periodo.</p>
+        <ul class="mm-legend">
+          <li><span class="mm-sw" style="background:var(--mm-red)"></span>% OTIF</li>
+          <li><span class="mm-sw" style="background:var(--color-fg)"></span>% Fill Rate</li>
+        </ul>
+        <div class="mm-chart dash-skeleton" data-draw="ch-fill"></div>
+      </div>
+    </div>
+
+    <div class="mm-sechead" id="detalle">
+      <div>
+        <h2>Detalle de indicadores</h2>
+        <p class="mm-cap">Actual: <span data-draw="per-act">—</span> · Anterior: <span data-draw="per-ant">—</span></p>
+      </div>
+    </div>
+    <div class="mm-tablewrap">
+      <table class="mm-table" id="tabla-indicadores" data-source="resumen" data-row-key="id">
+        <thead><tr>
+          <th data-field="area">Área</th>
+          <th data-field="indicador">Indicador</th>
+          <th data-field="responsable">Responsable</th>
+          <th data-field="actual" class="num">Actual</th>
+          <th data-field="anterior" class="num">Anterior</th>
+          <th data-field="variacion" class="num">Variación</th>
+        </tr></thead>
+        <tbody data-draw="tabla-ind"></tbody>
+      </table>
+    </div>
+    <p class="mm-note">Los costos, tiempos, rendimientos y porcentajes semanales se muestran como promedios de los días con dato; equipos y camiones se suman. La variación es el % de cambio sobre el periodo anterior; en % OTIF y % Fill Rate va en puntos porcentuales (pp). El color indica si el cambio es favorable.</p>
+
+    <details id="definiciones">
+      <summary>Cómo se calcula cada indicador</summary>
+      <dl>
+        <dt>Demanda total</dt><dd>Equipos pedidos en el día, tal como se registra. En la vista semanal se suma.</dd>
+        <dt>Frecuencia del día</dt><dd>La frecuencia que se atendió ese día; se registra con “+ Registrar datos” y se ve en el Historial.</dd>
+        <dt>Tiempo promedio de carga</dt><dd>Minutos promedio que toma cargar un camión ese día.</dd>
+        <dt>STU por camión</dt><dd>STU cargadas ÷ camiones utilizados. Mide qué tan llenos salen los camiones.</dd>
+        <dt>Equipos por camión</dt><dd>Equipos despachados ÷ camiones utilizados.</dd>
+        <dt>Costo / STU</dt><dd>Costo de transporte por cada unidad de espacio (STU) despachada, en lempiras, tal como se registra cada día.</dd>
+        <dt>% OTIF</dt><dd>On Time In Full: porcentaje de pedidos entregados a tiempo y completos, tal como se registra cada día.</dd>
+        <dt>% Fill Rate</dt><dd>Porcentaje de lo pedido que se despachó (unidades despachadas ÷ unidades pedidas), tal como se registra cada día.</dd>
+      </dl>
+    </details>
+  </section>
+
+  <!-- ============ GRÁFICOS ============ -->
+  <section id="graficos" class="mm-sec" hidden>
+    <div class="mm-sechead">
+      <div>
+        <h2>Gráficos</h2>
+        <p class="mm-cap">Toca uno o varios indicadores para verlos juntos en el mismo gráfico (hasta 4). Tócalo otra vez para quitarlo. Usa la vista y la fecha de referencia de arriba.</p>
+      </div>
+    </div>
+    <div class="mm-pick mm-noprint" id="selector-grafico">
+      <div class="mm-pick-grp"><span class="mm-pick-lab">Despacho</span>
+        <button type="button" data-grafico="equipos" aria-pressed="true">Equipos despachados</button>
+        <button type="button" data-grafico="demanda" aria-pressed="false">Demanda total</button>
+        <button type="button" data-grafico="tiempo_carga" aria-pressed="false">Tiempo de carga</button>
+      </div>
+      <div class="mm-pick-grp"><span class="mm-pick-lab">Transporte</span>
+        <button type="button" data-grafico="camiones" aria-pressed="false">Camiones utilizados</button>
+        <button type="button" data-grafico="stu_camion" aria-pressed="false">STU por camión</button>
+        <button type="button" data-grafico="equipos_camion" aria-pressed="false">Equipos por camión</button>
+        <button type="button" data-grafico="costo_stu" aria-pressed="false">Costo / STU</button>
+      </div>
+      <div class="mm-pick-grp"><span class="mm-pick-lab">Fill rate</span>
+        <button type="button" data-grafico="otif" aria-pressed="false">% OTIF</button>
+        <button type="button" data-grafico="fill_rate" aria-pressed="false">% Fill Rate</button>
+      </div>
+      <div class="mm-pick-grp mm-pick-tipo"><span class="mm-pick-lab">Tipo de gráfico</span>
+        <button type="button" data-tipo="barras" aria-pressed="true">Barras y líneas</button>
+        <button type="button" data-tipo="lineas" aria-pressed="false">Solo líneas</button>
+        <button type="button" id="btn-limpiar-graf">Dejar solo el primero</button>
+      </div>
+      <p class="mm-msg info" id="aviso-max" hidden>Puedes comparar hasta 4 indicadores a la vez. Quita uno para agregar otro.</p>
+    </div>
+
+    <div class="mm-card" id="grafico-elegido" data-source="grafico">
+      <h2><span data-draw="g-titulo">—</span></h2>
+      <p class="mm-cap"><span class="t-sem">Últimas 8 semanas</span><span class="t-dia" hidden>Últimos 14 días con registro</span> hasta la fecha de referencia. <span class="g-nota-barras">Con «Barras y líneas», el primer indicador va en barras y el resto en líneas. </span></p>
+      <p class="mm-cap g-nota-dual" hidden>Hay dos unidades distintas: el primer indicador usa el eje izquierdo y el otro el derecho.</p>
+      <p class="mm-cap g-nota-indice" hidden>Hay más de dos unidades distintas, así que cada indicador se muestra en líneas como índice: 100 es su promedio en los periodos del gráfico. Al pasar el cursor ves los valores reales.</p>
+      <ul class="mm-legend mm-legend-g" data-draw="g-leyenda"></ul>
+      <p class="mm-def" data-def="equipos">Equipos despachados: suma de equipos despachados en cada periodo.</p>
+      <p class="mm-def" data-def="demanda" hidden>Demanda total: suma de equipos pedidos en cada periodo.</p>
+      <p class="mm-def" data-def="tiempo_carga" hidden>Tiempo de carga: minutos promedio que toma cargar un camión.</p>
+      <p class="mm-def" data-def="camiones" hidden>Camiones utilizados: suma de camiones utilizados en cada periodo.</p>
+      <p class="mm-def" data-def="stu_camion" hidden>STU por camión: STU cargadas ÷ camiones utilizados.</p>
+      <p class="mm-def" data-def="equipos_camion" hidden>Equipos por camión: equipos despachados ÷ camiones utilizados.</p>
+      <p class="mm-def" data-def="costo_stu" hidden>Costo / STU: costo de transporte por unidad de espacio despachada (L), registrado cada día.</p>
+      <p class="mm-def" data-def="otif" hidden>% OTIF: pedidos entregados a tiempo y completos.</p>
+      <p class="mm-def" data-def="fill_rate" hidden>% Fill Rate: porcentaje de lo pedido que se despachó.</p>
+      <div class="mm-chart mm-chart-lg dash-skeleton" data-draw="ch-grafico"></div>
+    </div>
+
+    <div class="mm-tablewrap mm-gtabla">
+      <table class="mm-table" id="grafico-resumen" data-source="grafico_resumen" data-row-key="indicador">
+        <thead><tr>
+          <th data-field="nombre">Indicador</th>
+          <th data-field="ultimo" class="num">Periodo elegido</th>
+          <th data-field="promedio" class="num">Promedio</th>
+          <th data-field="maximo" class="num">Máximo</th>
+          <th data-field="minimo" class="num">Mínimo</th>
+        </tr></thead>
+        <tbody data-draw="g-tabla"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ============ CAPTURA ============ -->
+  <section id="captura" class="mm-sec mm-noprint" hidden>
+    <div class="mm-sechead">
+      <div>
+        <h2>Registrar datos</h2>
+        <p class="mm-cap">Un registro por día. Si la fecha ya tiene registro, se carga para editarlo y al guardar se actualiza.</p>
+      </div>
+    </div>
+    <div class="mm-capgrid">
+      <form class="mm-form" id="form-captura" novalidate>
+        <fieldset>
+          <legend>Día</legend>
+          <div class="mm-fgrid">
+            <label>Fecha *<input type="date" name="fecha" required min="2020-01-01" max="2099-12-31"></label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Despacho</legend>
+          <div class="mm-fgrid">
+            <label>Demanda total<small>Equipos pedidos del día</small><input type="number" name="demanda_total" min="0" step="1" inputmode="numeric"></label>
+            <label>Frecuencia del día<small>Ej.: la frecuencia o ruta atendida</small><input type="text" name="frecuencia" maxlength="60" autocomplete="off"></label>
+            <label>Equipos despachados *<input type="number" name="equipos_despachados" min="0" step="1" inputmode="numeric"></label>
+            <label>Tiempo promedio de carga (min)<input type="number" name="tiempo_carga_min" min="0" step="0.1" inputmode="decimal"></label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Transporte</legend>
+          <div class="mm-fgrid">
+            <label>Camiones utilizados *<input type="number" name="camiones_utilizados" min="0" step="1" inputmode="numeric"></label>
+            <label>STU cargadas<input type="number" name="stu_cargadas" min="0" step="1" inputmode="numeric"></label>
+            <label>Costo / STU (L)<small>Costo de transporte por unidad de espacio despachada</small><input type="number" name="costo_stu" min="0" step="0.01" inputmode="decimal"></label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Fill rate</legend>
+          <div class="mm-fgrid">
+            <label>% OTIF<small>Pedidos entregados a tiempo y completos</small><input type="number" name="otif" min="0" max="100" step="0.1" inputmode="decimal"></label>
+            <label>% Fill Rate<small>Porcentaje de lo pedido que se despachó</small><input type="number" name="fill_rate" min="0" max="100" step="0.1" inputmode="decimal"></label>
+          </div>
+        </fieldset>
+        <p class="mm-msg info" id="aviso-existe" hidden>Esta fecha ya tiene registro: se cargaron sus datos y al guardar se actualizan.</p>
+        <p class="mm-msg bad" id="aviso-faltan" hidden>Completa los campos marcados con * (fecha, equipos y camiones).</p>
+        <p class="mm-msg bad" id="aviso-rango" hidden>Los porcentajes de OTIF y Fill Rate deben estar entre 0 y 100.</p>
+        <p class="mm-msg ok" id="msg-ok" hidden>Registro guardado. El dashboard ya lo incluye.</p>
+        <p class="mm-msg bad" id="msg-fail" hidden>No se guardó. Tu acceso a este dashboard es solo para ver; pídele al dueño permiso para registrar datos.</p>
+        <div class="mm-actions">
+          <button type="submit" class="mm-btn mm-primary" id="btn-guardar">Guardar registro</button>
+          <button type="button" class="mm-btn" id="btn-limpiar">Limpiar</button>
+        </div>
+      </form>
+      <aside class="mm-card mm-prev" id="vista-previa">
+        <h2>Vista previa del día</h2>
+        <p class="mm-cap">Indicadores calculados con lo que vas escribiendo.</p>
+        <dl data-draw="preview"></dl>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ============ HISTORIAL ============ -->
+  <section id="historial" class="mm-sec" hidden>
+    <div class="mm-sechead">
+      <div>
+        <h2>Historial</h2>
+        <p class="mm-cap">Todos los días registrados, del más reciente al más antiguo, con sus indicadores del día.</p>
+      </div>
+    </div>
+    <p class="mm-msg bad" id="msg-hist-fail" hidden>No se pudo eliminar. Solo quienes pueden editar este dashboard pueden borrar registros.</p>
+    <div class="mm-tablewrap">
+      <table class="mm-table" id="tabla-historial" data-source="diario" data-row-key="fecha">
+        <thead><tr>
+          <th data-field="fecha">Fecha</th>
+          <th data-field="frecuencia">Frecuencia</th>
+          <th data-field="demanda_total" class="num">Demanda total</th>
+          <th data-field="equipos_despachados" class="num">Equipos</th>
+          <th data-field="camiones_utilizados" class="num">Camiones</th>
+          <th data-field="stu_cargadas" class="num">STU</th>
+          <th data-field="stu_camion" class="num">STU/camión</th>
+          <th data-field="equipos_camion" class="num">Equipos/camión</th>
+          <th data-field="tiempo_carga_min" class="num">Carga (min)</th>
+          <th data-field="costo_stu" class="num">Costo / STU</th>
+          <th data-field="otif" class="num">% OTIF</th>
+          <th data-field="fill_rate" class="num">% Fill Rate</th>
+          <th class="mm-noprint">Acciones</th>
+        </tr></thead>
+        <tbody data-draw="tabla-hist"></tbody>
+      </table>
+    </div>
+  </section>
+  </div>
+
+  <footer class="mm-foot" id="pie">
+    <div class="mm-foot-in">
+      <div class="mm-foot-brand">
+        <div class="mm-logos">
+          <img src="img/motomundo.png" alt="Motomundo">
+          <span class="mm-sep" aria-hidden="true"></span>
+          <img class="mm-ultra" src="img/ultramotor.png" alt="Ultramotor">
+        </div>
+        <p>Tablero de control del área de Distribución: transporte, despacho y fill rate, con registro diario e historial.</p>
+      </div>
+      <div class="mm-foot-col">
+        <h4>Secciones</h4>
+        <button type="button" data-tab="dashboard">Dashboard</button>
+        <button type="button" data-tab="graficos">Gráficos</button>
+        <button type="button" data-tab="captura">Registrar datos</button>
+        <button type="button" data-tab="historial">Historial</button>
+      </div>
+      <div class="mm-foot-col">
+        <h4>Indicadores</h4>
+        <span>Despacho</span>
+        <span>Transporte</span>
+        <span>Costo / STU</span>
+        <span>Fill rate</span>
+      </div>
+    </div>
+  </footer>
+</div>
+</div>
+<script src="d3.min.js"></script>
+<script src="datos.js"></script>
+<script src="dash.js"></script>
+<script src="calc.js"></script>
+<script src="ui.js"></script>
+<script src="draw.js"></script>
+<script src="captura.js"></script>
+<script src="graficos.js"></script>
+</body>
+</html>
