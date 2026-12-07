@@ -10,7 +10,7 @@ Dashboard web del área de Distribución: despacho, transporte y fill rate. Se p
 
 ## Conectar la hoja de Google (una sola vez)
 
-1. Crea una hoja de cálculo en Google Sheets.
+1. Abre la hoja [DATA DASHBOARD](https://docs.google.com/spreadsheets/d/1uMQZwVjwrB3h6B3AEc2J0cGl5Ht57slBgDL-KydkJek/edit) (su ID ya está en `Codigo.gs`; la primera vez su pestaña vacía pasa a llamarse `Registros`).
 2. En la hoja: **Extensiones > Apps Script**. Borra lo que trae `Código.gs` y pega el contenido de `apps-script/Codigo.gs`. Guarda.
 3. **Implementar > Nueva implementación > Aplicación web**. Ejecutar como: **Yo**. Quién tiene acceso: **Cualquier usuario**. Implementar y autorizar.
 4. Copia la URL que termina en `/exec` y pégala en `config.js`, en `window.MM_API`.

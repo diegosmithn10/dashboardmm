@@ -7,6 +7,8 @@
  * - Publícalo como Aplicación web: Ejecutar como "Yo", acceso "Cualquier usuario".
  */
 
+// Hoja de cálculo «DATA DASHBOARD» donde se guardan los días registrados
+const ID_LIBRO = '1uMQZwVjwrB3h6B3AEc2J0cGl5Ht57slBgDL-KydkJek';
 const HOJA = 'Registros';
 const COLUMNAS = [
   'fecha', 'frecuencia', 'demanda_total', 'equipos_despachados', 'tiempo_carga_min',
@@ -39,10 +41,13 @@ function json_(fn) {
 
 /** Devuelve la pestaña de registros; la crea con sus encabezados si no existe. */
 function hoja_() {
-  const libro = SpreadsheetApp.getActiveSpreadsheet();
+  const libro = SpreadsheetApp.openById(ID_LIBRO);
   let h = libro.getSheetByName(HOJA);
   if (!h) {
-    h = libro.insertSheet(HOJA);
+    // Si la primera pestaña está vacía (p. ej. «Hoja 1»), se usa esa; si no, se crea una nueva
+    const primera = libro.getSheets()[0];
+    if (primera && primera.getLastRow() === 0 && primera.getLastColumn() === 0) h = primera.setName(HOJA);
+    else h = libro.insertSheet(HOJA);
     h.getRange(1, 1, 1, COLUMNAS.length).setValues([COLUMNAS]).setFontWeight('bold');
     h.setFrozenRows(1);
     h.getRange('A:A').setNumberFormat('@');
