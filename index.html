@@ -55,7 +55,7 @@
   </section>
 
   <div class="mm-body">
-  <p class="mm-banner" id="aviso-sesion" hidden><b>Inicia sesión en Claude para ver los datos.</b> Los días registrados solo se muestran a quienes entran con su cuenta de Claude (puede ser gratuita).</p>
+  <p class="mm-banner" id="aviso-sesion" hidden><b>El dashboard todavía no está conectado a la hoja de Google.</b> Mientras tanto no se pueden ver ni registrar días.</p>
   <p class="mm-banner" id="aviso-conexion" hidden>Los días registrados todavía no cargan. Revisa tu conexión: el dashboard se actualiza solo cuando lleguen.</p>
 
   <!-- ============ DASHBOARD ============ -->
@@ -304,7 +304,7 @@
         <p class="mm-msg bad" id="aviso-faltan" hidden>Completa los campos marcados con * (fecha, equipos y camiones).</p>
         <p class="mm-msg bad" id="aviso-rango" hidden>Los porcentajes de OTIF y Fill Rate deben estar entre 0 y 100.</p>
         <p class="mm-msg ok" id="msg-ok" hidden>Registro guardado. El dashboard ya lo incluye.</p>
-        <p class="mm-msg bad" id="msg-fail" hidden>No se guardó. Tu acceso a este dashboard es solo para ver; pídele al dueño permiso para registrar datos.</p>
+        <p class="mm-msg bad" id="msg-fail" hidden>No se guardó. Revisa tu conexión a internet e intenta de nuevo.</p>
         <div class="mm-actions">
           <button type="submit" class="mm-btn mm-primary" id="btn-guardar">Guardar registro</button>
           <button type="button" class="mm-btn" id="btn-limpiar">Limpiar</button>
@@ -379,6 +379,8 @@
 </div>
 </div>
 <script src="d3.min.js"></script>
+<script src="config.js"></script>
+<script src="conexion.js"></script>
 <script src="datos.js"></script>
 <script src="dash.js"></script>
 <script src="calc.js"></script>

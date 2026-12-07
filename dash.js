@@ -76,7 +76,7 @@
   };
 
   function ponerCaptura(v) { sources.captura = v; memo = {}; programar(); }
-  // Sin sesión de Claude no se pueden leer los días registrados: no mostrar números de ejemplo como si fueran reales
+  // Sin conexión a la hoja no se pueden leer los días registrados: no mostrar números de ejemplo como si fueran reales
   function sinSesion() {
     document.querySelectorAll('#aviso-sesion').forEach((p) => { p.hidden = false; });
     const ro = () => { if (typeof MM !== 'undefined' && MM.soloLectura) MM.soloLectura(); };
