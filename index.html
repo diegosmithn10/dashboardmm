@@ -201,7 +201,7 @@
     <div class="mm-sechead">
       <div>
         <h2>Gráficos</h2>
-        <p class="mm-cap">Toca uno o varios indicadores para verlos juntos en el mismo gráfico (hasta 4). Tócalo otra vez para quitarlo. Usa la vista y la fecha de referencia de arriba.</p>
+        <p class="mm-cap">Toca uno o varios indicadores para verlos juntos en el mismo gráfico (hasta 4). Tócalo otra vez para quitarlo. Usa la vista de arriba (semanal o diaria) y, si quieres, elige un rango de fechas.</p>
       </div>
     </div>
     <div class="mm-pick mm-noprint" id="selector-grafico">
@@ -227,10 +227,20 @@
       </div>
       <p class="mm-msg info" id="aviso-max" hidden>Puedes comparar hasta 4 indicadores a la vez. Quita uno para agregar otro.</p>
     </div>
+    <div class="mm-rango mm-noprint" id="rango-graf">
+      <label>Desde<input type="date" id="g-desde"></label>
+      <label>Hasta<input type="date" id="g-hasta"></label>
+      <div class="mm-rango-btns">
+        <button type="button" class="mm-btn mm-chip" data-grango="mes">Este mes</button>
+        <button type="button" class="mm-btn mm-chip" data-grango="mes-ant">Mes anterior</button>
+        <button type="button" class="mm-btn mm-chip" data-grango="3m">Últimos 3 meses</button>
+        <button type="button" class="mm-btn mm-chip" data-grango="todo" aria-pressed="true">Sin rango</button>
+      </div>
+    </div>
 
     <div class="mm-card" id="grafico-elegido" data-source="grafico">
       <h2><span data-draw="g-titulo">—</span></h2>
-      <p class="mm-cap"><span class="t-sem">Últimas 8 semanas</span><span class="t-dia" hidden>Últimos 14 días con registro</span> hasta la fecha de referencia. <span class="g-nota-barras">Con «Barras y líneas», el primer indicador va en barras y el resto en líneas. </span></p>
+      <p class="mm-cap"><span data-draw="g-periodo">—</span> <span class="g-nota-barras">Con «Barras y líneas», el primer indicador va en barras y el resto en líneas. </span></p>
       <p class="mm-cap g-nota-dual" hidden>Hay dos unidades distintas: el primer indicador usa el eje izquierdo y el otro el derecho.</p>
       <p class="mm-cap g-nota-indice" hidden>Hay más de dos unidades distintas, así que cada indicador se muestra en líneas como índice: 100 es su promedio en los periodos del gráfico. Al pasar el cursor ves los valores reales.</p>
       <ul class="mm-legend mm-legend-g" data-draw="g-leyenda"></ul>
@@ -250,7 +260,7 @@
       <table class="mm-table" id="grafico-resumen" data-source="grafico_resumen" data-row-key="indicador">
         <thead><tr>
           <th data-field="nombre">Indicador</th>
-          <th data-field="ultimo" class="num">Periodo elegido</th>
+          <th data-field="ultimo" class="num">Último periodo</th>
           <th data-field="promedio" class="num">Promedio</th>
           <th data-field="maximo" class="num">Máximo</th>
           <th data-field="minimo" class="num">Mínimo</th>

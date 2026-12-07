@@ -14,8 +14,44 @@
   };
 })();
 
+dash.calc('serie_graf', {
+  inputs: ['diario', 'serie'],
+  title: 'Periodos del gráfico',
+  description: 'Sin rango de fechas: las últimas 8 semanas o 14 días hasta la fecha de referencia. Con rango: cada semana (o día con registro) entre las dos fechas.',
+  fn: (diario, serie) => {
+    const p = dash.params();
+    let a = p.g_desde || '', z = p.g_hasta || '';
+    if (!a && !z) return serie || [];
+    const d = diario || [];
+    if (!d.length) return [];
+    if (a && z && a > z) [a, z] = [z, a];
+    const fechas = d.map((x) => x.fecha);
+    if (!a) a = d3.min(fechas);
+    if (!z) z = d3.max(fechas);
+    const dias = d.filter((x) => x.fecha >= a && x.fecha <= z).sort((x, y) => (x.fecha < y.fecha ? -1 : 1));
+    const ids = Object.keys(MM.IND);
+    const fila = (clave, etiqueta, corta, rs) => {
+      const o = { clave, etiqueta, corta, dias: rs.length, actual: false };
+      ids.forEach((id) => { o[id] = MM.agregar(id, rs); });
+      return o;
+    };
+    let out;
+    if (p.vista === 'diaria') {
+      out = dias.map((x) => fila(x.fecha, MM.fDia(MM.parse(x.fecha)), MM.fNum(MM.parse(x.fecha)), [x]));
+    } else {
+      out = [];
+      for (let s = MM.semana(MM.parse(a)); MM.iso(s) <= z; s = d3.utcDay.offset(s, 7)) {
+        const ini = MM.iso(s), fin = MM.iso(d3.utcDay.offset(s, 7));
+        out.push(fila(ini, MM.etiquetaSemana(s), 'S' + (+MM.fSem(s)), dias.filter((x) => x.fecha >= ini && x.fecha < fin)));
+      }
+    }
+    if (out.length) out[out.length - 1].actual = true;
+    return out;
+  }
+});
+
 dash.calc('grafico', {
-  inputs: ['serie', 'catalogo'],
+  inputs: ['serie_graf', 'catalogo'],
   title: 'Indicadores elegidos en Gráficos',
   description: 'Valores por periodo de cada indicador elegido en la pestaña Gráficos, con su meta.',
   fn: (serie, catalogo) => {
@@ -87,6 +123,23 @@ dash.calc('grafico_resumen', {
   }));
   document.querySelectorAll('[data-tipo]').forEach((b) => b.addEventListener('click', () => dash.setParams({ tipo: b.dataset.tipo })));
 
+  // Rango de fechas del gráfico
+  const iso = d3.timeFormat('%Y-%m-%d');
+  const gD = document.getElementById('g-desde'), gH = document.getElementById('g-hasta');
+  [gD, gH].forEach((inp) => inp && inp.addEventListener('change', () => {
+    if (inp.value && !inp.validity.valid) return;
+    dash.setParams({ g_desde: gD.value || '', g_hasta: gH.value || '', g_preset: '' });
+  }));
+  document.querySelectorAll('[data-grango]').forEach((b) => b.addEventListener('click', () => {
+    const h = new Date(); h.setHours(0, 0, 0, 0);
+    const t = b.dataset.grango;
+    let a = '', z = '';
+    if (t === 'mes') { a = iso(new Date(h.getFullYear(), h.getMonth(), 1)); z = iso(h); }
+    else if (t === 'mes-ant') { a = iso(new Date(h.getFullYear(), h.getMonth() - 1, 1)); z = iso(new Date(h.getFullYear(), h.getMonth(), 0)); }
+    else if (t === '3m') { a = iso(new Date(h.getFullYear(), h.getMonth() - 2, 1)); z = iso(h); }
+    dash.setParams({ g_desde: a, g_hasta: z, g_preset: t });
+  }));
+
   dash.onData(() => {
     const p = dash.params();
     const sel = MM.selGraf(p);
@@ -103,6 +156,22 @@ dash.calc('grafico_resumen', {
     document.querySelectorAll('.g-nota-dual').forEach((e) => { e.hidden = unidades.length !== 2; });
     document.querySelectorAll('.g-nota-indice').forEach((e) => { e.hidden = unidades.length <= 2; });
     document.querySelectorAll('#btn-limpiar-graf').forEach((e) => { e.hidden = sel.length < 2; });
+    const conRango = !!(p.g_desde || p.g_hasta);
+    document.querySelectorAll('[data-grango]').forEach((b) => b.setAttribute('aria-pressed', String(conRango ? b.dataset.grango === p.g_preset : b.dataset.grango === 'todo')));
+    if (gD && document.activeElement !== gD) gD.value = p.g_desde || '';
+    if (gH && document.activeElement !== gH) gH.value = p.g_hasta || '';
+  });
+
+  dash.draw('g-periodo', (el) => {
+    const p = dash.params();
+    const larga = (f) => f.split('-').reverse().join('/');
+    let a = p.g_desde || '', z = p.g_hasta || '';
+    if (a && z && a > z) [a, z] = [z, a];
+    const s = dash.data('serie_graf');
+    const n = s.status === 'ok' ? (s.data || []).length : 0;
+    const unidad = p.vista === 'diaria' ? (n === 1 ? 'día con registro' : 'días con registro') : (n === 1 ? 'semana' : 'semanas');
+    if (!a && !z) el.textContent = p.vista === 'diaria' ? 'Últimos 14 días con registro hasta la fecha de referencia.' : 'Últimas 8 semanas hasta la fecha de referencia.';
+    else el.textContent = (a && z ? `Del ${larga(a)} al ${larga(z)}` : a ? `Desde el ${larga(a)}` : `Hasta el ${larga(z)}`) + ` · ${n} ${unidad}.` + (p.vista === 'diaria' ? '' : ' La primera y la última semana solo cuentan los días dentro del rango.');
   });
 
   dash.draw('g-titulo', (el) => {
