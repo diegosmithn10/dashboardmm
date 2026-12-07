@@ -305,9 +305,12 @@
         <p class="mm-msg bad" id="aviso-rango" hidden>Los porcentajes de OTIF y Fill Rate deben estar entre 0 y 100.</p>
         <p class="mm-msg ok" id="msg-ok" hidden>Registro guardado. El dashboard ya lo incluye.</p>
         <p class="mm-msg bad" id="msg-fail" hidden>No se guardó. Revisa tu conexión a internet e intenta de nuevo.</p>
+        <p class="mm-msg ok" id="msg-borrado" hidden>Se eliminó el registro de esa fecha. El dashboard ya no lo incluye.</p>
+        <p class="mm-msg bad" id="msg-borrado-fail" hidden>No se pudo eliminar. Revisa tu conexión a internet e intenta de nuevo.</p>
         <div class="mm-actions">
           <button type="submit" class="mm-btn mm-primary" id="btn-guardar">Guardar registro</button>
           <button type="button" class="mm-btn" id="btn-limpiar">Limpiar</button>
+          <button type="button" class="mm-btn mm-danger" id="btn-eliminar" hidden>Eliminar este día</button>
         </div>
       </form>
       <aside class="mm-card mm-prev" id="vista-previa">

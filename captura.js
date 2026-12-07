@@ -26,9 +26,23 @@
     NUM.forEach((n) => { const e = campo(n); if (e) { e.value = rec && rec[n] != null ? rec[n] : ''; e.removeAttribute('aria-invalid'); } });
     campo('frecuencia').value = rec && rec.frecuencia ? rec.frecuencia : '';
     mostrar('aviso-existe', !!rec);
-    ocultar('aviso-faltan', 'aviso-rango', 'msg-ok', 'msg-fail');
+    mostrar('btn-eliminar', !!rec);
+    desarmar();
+    ocultar('aviso-faltan', 'aviso-rango', 'msg-ok', 'msg-fail', 'msg-borrado', 'msg-borrado-fail');
     dash.draw('preview');
   };
+
+  // Eliminar el registro de la fecha elegida: primer toque pide confirmar, segundo elimina
+  let tConf = null;
+  const legible = (iso) => String(iso || '').split('-').reverse().join('/');
+  function desarmar() {
+    clearTimeout(tConf);
+    document.querySelectorAll('#btn-eliminar').forEach((b) => { b.dataset.confirm = ''; b.textContent = 'Eliminar este día'; b.disabled = false; });
+  }
+  function vaciar() {
+    NUM.forEach((n) => { const e = campo(n); if (e) { e.value = ''; e.removeAttribute('aria-invalid'); } });
+    campo('frecuencia').value = '';
+  }
 
   MM.editar = function (fecha) { MM.showTab('captura'); MM.cargar(fecha); };
 
@@ -43,11 +57,40 @@
       dash.draw('preview');
     }));
 
+    document.querySelectorAll('#btn-eliminar').forEach((b) => b.addEventListener('click', async () => {
+      const f = campo('fecha');
+      if (!f.value || !f.validity.valid) return;
+      if (b.dataset.confirm !== '1') {
+        b.dataset.confirm = '1';
+        b.textContent = '¿Eliminar el ' + legible(f.value) + '? Toca otra vez';
+        clearTimeout(tConf);
+        tConf = setTimeout(desarmar, 5000);
+        return;
+      }
+      clearTimeout(tConf);
+      b.disabled = true;
+      ocultar('msg-ok', 'msg-fail', 'msg-borrado', 'msg-borrado-fail');
+      let ok = true;
+      try {
+        const db = await claude.use('db');
+        if (!db) throw new Error('sin db');
+        await db.doc(`${RUTA}/${f.value}`).delete();
+      } catch (e) { ok = false; }
+      desarmar();
+      if (ok) {
+        vaciar();
+        ocultar('aviso-existe', 'btn-eliminar');
+        dash.draw('preview');
+      }
+      mostrar('msg-borrado', ok);
+      mostrar('msg-borrado-fail', !ok);
+    }));
+
     let guardando = false;
     form.addEventListener('submit', async (ev) => {
       ev.preventDefault();
       if (guardando) return;
-      ocultar('aviso-faltan', 'aviso-rango', 'msg-ok', 'msg-fail');
+      ocultar('aviso-faltan', 'aviso-rango', 'msg-ok', 'msg-fail', 'msg-borrado', 'msg-borrado-fail');
       const f = campo('fecha');
       let faltan = false;
       if (!f.value || !f.validity.valid) { f.setAttribute('aria-invalid', 'true'); faltan = true; } else f.removeAttribute('aria-invalid');
@@ -70,7 +113,7 @@
       document.querySelectorAll('#btn-guardar').forEach((b) => { b.disabled = false; });
       mostrar('msg-ok', ok);
       mostrar('msg-fail', !ok);
-      if (ok) mostrar('aviso-existe', true);
+      if (ok) { mostrar('aviso-existe', true); mostrar('btn-eliminar', true); }
     });
   }
 

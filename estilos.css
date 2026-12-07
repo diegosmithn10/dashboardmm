@@ -133,6 +133,9 @@ html,body{margin:0;background:var(--color-bg);color:var(--color-fg);font:15px/1.
 .mm-form input:focus,.mm-form textarea:focus{outline:2px solid var(--mm-red);outline-offset:0;border-color:transparent}
 .mm input[aria-invalid="true"]{border-color:var(--color-bad);box-shadow:0 0 0 1px var(--color-bad)}
 .mm-actions{display:flex;flex-wrap:wrap;gap:var(--cds-gap-sm);align-items:center}
+.mm-danger{margin-left:auto;color:var(--mm-red);border-color:color-mix(in srgb,var(--mm-red) 45%,transparent)}
+.mm-danger:hover{border-color:var(--mm-red)}
+.mm-danger[data-confirm="1"]{background:var(--mm-red);border-color:var(--mm-red);color:#fff}
 .mm-msg{margin:0 0 var(--cds-gap-md);padding:8px 12px;border-radius:9px;font-size:var(--cds-font-size-caption)}
 .mm-msg.ok{background:color-mix(in srgb,var(--color-ok) 14%,transparent);color:var(--color-fg)}
 .mm-msg.bad{background:color-mix(in srgb,var(--color-bad) 14%,transparent);color:var(--color-fg)}
