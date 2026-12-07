@@ -326,9 +326,20 @@
     <div class="mm-sechead">
       <div>
         <h2>Historial</h2>
-        <p class="mm-cap">Todos los días registrados, del más reciente al más antiguo, con sus indicadores del día.</p>
+        <p class="mm-cap">Días registrados, del más reciente al más antiguo, con sus indicadores del día. Elige un rango de fechas para ver solo ese periodo y su total.</p>
       </div>
     </div>
+    <div class="mm-rango" id="rango-hist">
+      <label>Desde<input type="date" id="h-desde"></label>
+      <label>Hasta<input type="date" id="h-hasta"></label>
+      <div class="mm-rango-btns">
+        <button type="button" class="mm-btn mm-chip" data-rango="semana">Esta semana</button>
+        <button type="button" class="mm-btn mm-chip" data-rango="mes">Este mes</button>
+        <button type="button" class="mm-btn mm-chip" data-rango="mes-ant">Mes anterior</button>
+        <button type="button" class="mm-btn mm-chip" data-rango="todo">Ver todo</button>
+      </div>
+    </div>
+    <p class="mm-rango-res" data-draw="h-resumen">—</p>
     <p class="mm-msg bad" id="msg-hist-fail" hidden>No se pudo eliminar. Solo quienes pueden editar este dashboard pueden borrar registros.</p>
     <div class="mm-tablewrap">
       <table class="mm-table" id="tabla-historial" data-source="diario" data-row-key="fecha">
@@ -348,8 +359,10 @@
           <th class="mm-noprint">Acciones</th>
         </tr></thead>
         <tbody data-draw="tabla-hist"></tbody>
+        <tfoot data-draw="tabla-hist-total"></tfoot>
       </table>
     </div>
+    <p class="mm-cap mm-nota-total">En el total del periodo, demanda, equipos, camiones y STU se suman; STU por camión y equipos por camión se calculan sobre esos totales; tiempo de carga, costo / STU, % OTIF y % Fill Rate son el promedio de los días con dato.</p>
   </section>
   </div>
 

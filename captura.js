@@ -140,6 +140,82 @@
     demanda_total: 'equipos', equipos_despachados: 'equipos', camiones_utilizados: 'equipos', stu_cargadas: 'equipos', stu_camion: 'stu_camion',
     equipos_camion: 'equipos_camion', tiempo_carga_min: 'tiempo_carga', costo_stu: 'costo_stu', otif: 'otif', fill_rate: 'fill_rate'
   };
+  // ---- Rango de fechas del Historial ----
+  const iso = d3.timeFormat('%Y-%m-%d');
+  const rango = { desde: '', hasta: '', preset: 'todo' };
+  const dIn = document.getElementById('h-desde'), hIn = document.getElementById('h-hasta');
+  function limites() {
+    let a = rango.desde, z = rango.hasta;
+    if (a && z && a > z) [a, z] = [z, a];
+    return [a, z];
+  }
+  function enRango(rows) {
+    const [a, z] = limites();
+    return rows.filter((r) => (!a || r.fecha >= a) && (!z || r.fecha <= z));
+  }
+  function redibujar() {
+    document.querySelectorAll('[data-rango]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.rango === rango.preset)));
+    dash.draw('h-resumen'); dash.draw('tabla-hist'); dash.draw('tabla-hist-total');
+  }
+  function fijar(desde, hasta, preset) {
+    rango.desde = desde; rango.hasta = hasta; rango.preset = preset || '';
+    if (dIn && document.activeElement !== dIn) dIn.value = desde;
+    if (hIn && document.activeElement !== hIn) hIn.value = hasta;
+    redibujar();
+  }
+  [dIn, hIn].forEach((inp) => inp && inp.addEventListener('change', () => {
+    if (inp.value && !inp.validity.valid) return;
+    fijar(dIn.value || '', hIn.value || '', '');
+  }));
+  document.querySelectorAll('[data-rango]').forEach((b) => b.addEventListener('click', () => {
+    const hoyD = new Date(); hoyD.setHours(0, 0, 0, 0);
+    const t = b.dataset.rango;
+    if (t === 'semana') { const lun = new Date(hoyD); lun.setDate(hoyD.getDate() - ((hoyD.getDay() + 6) % 7)); fijar(iso(lun), iso(hoyD), t); }
+    else if (t === 'mes') fijar(iso(new Date(hoyD.getFullYear(), hoyD.getMonth(), 1)), iso(hoyD), t);
+    else if (t === 'mes-ant') fijar(iso(new Date(hoyD.getFullYear(), hoyD.getMonth() - 1, 1)), iso(new Date(hoyD.getFullYear(), hoyD.getMonth(), 0)), t);
+    else fijar('', '', 'todo');
+  }));
+  document.querySelectorAll('[data-rango="todo"]').forEach((b) => b.setAttribute('aria-pressed', 'true'));
+  const larga = (f) => f.split('-').reverse().join('/');
+  dash.draw('h-resumen', (el) => {
+    const d = dash.data('diario');
+    el.replaceChildren();
+    if (d.status !== 'ok') { el.textContent = '—'; return; }
+    const [a, z] = limites();
+    const n = enRango(d.data).length;
+    const b1 = document.createElement('b');
+    b1.textContent = a && z ? `Del ${larga(a)} al ${larga(z)}` : a ? `Desde el ${larga(a)}` : z ? `Hasta el ${larga(z)}` : 'Todos los días';
+    el.append(b1, ` · ${n} ${n === 1 ? 'día' : 'días'} con registro`);
+  });
+  dash.draw('tabla-hist-total', (el) => {
+    const d = dash.data('diario');
+    el.replaceChildren();
+    if (d.status !== 'ok') return;
+    const rows = enRango(d.data);
+    if (!rows.length) return;
+    const vals = (rs, k) => rs.map((r) => r[k]).filter((x) => x != null);
+    const suma = (k) => { const v = vals(rows, k); return v.length ? d3.sum(v) : null; };
+    const prom = (k) => { const v = vals(rows, k); return v.length ? d3.mean(v) : null; };
+    // STU y equipos por camión: total cargado entre total de camiones de los días que tienen ambos datos
+    const porCamion = (k) => {
+      const rs = rows.filter((r) => r[k] != null && r.camiones_utilizados);
+      const cam = d3.sum(rs, (r) => r.camiones_utilizados);
+      return cam ? d3.sum(rs, (r) => r[k]) / cam : null;
+    };
+    const tot = {
+      demanda_total: suma('demanda_total'), equipos_despachados: suma('equipos_despachados'), camiones_utilizados: suma('camiones_utilizados'),
+      stu_cargadas: suma('stu_cargadas'), stu_camion: porCamion('stu_cargadas'), equipos_camion: porCamion('equipos_despachados'),
+      tiempo_carga_min: prom('tiempo_carga_min'), costo_stu: prom('costo_stu'), otif: prom('otif'), fill_rate: prom('fill_rate')
+    };
+    const tr = el.insertRow();
+    const t0 = tr.insertCell(); t0.colSpan = 2; t0.textContent = `Total del periodo (${rows.length} ${rows.length === 1 ? 'día' : 'días'})`; t0.style.whiteSpace = 'nowrap';
+    Object.keys(F).forEach((k) => {
+      const td = tr.insertCell(); td.className = 'num';
+      td.textContent = tot[k] == null ? '—' : MM.fmt(F[k], tot[k]) + (MM.UNI[F[k]] === '%' ? '%' : '');
+    });
+    tr.insertCell().className = 'mm-noprint';
+  });
+
   dash.draw('tabla-hist', (el) => {
     const d = dash.data('diario');
     el.replaceChildren();
@@ -148,7 +224,9 @@
       return;
     }
     if (!d.data.length) { const tr = el.insertRow(); const td = tr.insertCell(); td.colSpan = 13; td.className = 'mm-empty'; td.textContent = 'Aún no hay días registrados. Usa “+ Registrar datos” para agregar el primero.'; return; }
-    d.data.forEach((r) => {
+    const filas = enRango(d.data);
+    if (!filas.length) { const tr = el.insertRow(); const td = tr.insertCell(); td.colSpan = 13; td.className = 'mm-empty'; td.textContent = 'No hay días registrados entre esas fechas.'; return; }
+    filas.forEach((r) => {
       const tr = el.insertRow();
       tr.dataset.key = r.fecha;
       const td0 = tr.insertCell(); td0.textContent = MM.fDia(MM.parse(r.fecha)) + ' ' + r.fecha.slice(0, 4); td0.style.whiteSpace = 'nowrap';
